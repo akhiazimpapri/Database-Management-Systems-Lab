@@ -1,0 +1,144 @@
+1. -- Employee
+INSERT INTO employee 
+VALUES 
+('Arif','51 upashahar','Rajshahi'),
+('Sumon','52 east','Moynamati'),
+('Sagar','Neemgachhi','Sirajgong'),
+('Abdul','Binodpur','Rajshahi'),
+('Himesh','Nazrul avenue','Dhaka'),
+('Amirul','Chawk bazar','Sylhet'),
+('Sajib','99 north','Chittagong');
+
+-- Company
+INSERT INTO company 
+VALUES 
+('Agrani','Rajshahi'),
+('Sonali','Sylhet'),
+('Janata','Dhaka');
+
+-- Works
+INSERT INTO works 
+VALUES 
+('Sumon','Agrani',12000),
+('Abdul','Sonali',13000),
+('Himesh','Agrani',6000),
+('Amirul','Sonali',20000),
+('Sagar','Sonali',8000),
+('Arif','Janata',13000),
+('Sajib','Janata',9000);
+
+-- Manages
+INSERT INTO manages 
+VALUES 
+('Amirul','Amirul'),
+('Abdul','Amirul'),
+('Sagar','Amirul'),
+('Sumon','Sumon'),
+('Himesh','Sumon'),
+('Arif','Arif'),
+('Sajib','Arif');
+
+2. SELECT employee_name
+FROM works
+WHERE company_name = 'Sonali';
+
+3. SELECT e.employee_name, e.street, e.city
+FROM employee e, works w
+WHERE e.employee_name = w.employee_name
+AND w.company_name = 'Agrani';
+
+4. SELECT e.employee_name, e.street, e.city
+FROM employee e, works w
+WHERE e.employee_name = w.employee_name
+AND w.company_name = 'Sonali'
+AND w.salary > 12000;
+
+5. SELECT e.employee_name
+FROM employee e, works w, company c
+WHERE e.employee_name = w.employee_name
+AND w.company_name = c.company_name
+AND e.city = c.city;
+
+6. SELECT e.employee_name
+FROM employee e, employee m, manages mg
+WHERE e.employee_name = mg.employee_name
+AND mg.manager_name = m.employee_name
+AND e.city = m.city
+AND e.street = m.street;
+
+7. SELECT employee_name
+FROM works
+WHERE company_name != 'Sonali';
+
+8. SELECT employee_name
+FROM works
+WHERE salary > (
+    SELECT MAX(salary)
+    FROM works
+    WHERE company_name = 'Janata'
+);
+
+9. 
+
+SELECT w1.employee_name
+FROM works w1
+WHERE w1.salary > (
+    SELECT AVG(w2.salary)
+    FROM works w2
+    WHERE w1.company_name = w2.company_name
+);
+
+10. SELECT company_name
+FROM works
+GROUP BY company_name
+ORDER BY COUNT(*) DESC
+LIMIT 1;
+
+11. SELECT company_name
+FROM works
+GROUP BY company_name
+ORDER BY SUM(salary) ASC
+LIMIT 1;
+
+12. SELECT company_name
+FROM works
+GROUP BY company_name
+HAVING AVG(salary) > (
+    SELECT AVG(salary)
+    FROM works
+    WHERE company_name = 'Agrani'
+);
+
+13. UPDATE employee
+SET city = 'Natore'
+WHERE employee_name = 'Arif';
+
+14. UPDATE works
+SET salary = salary * 1.10
+WHERE company_name = 'Agrani';
+
+15. UPDATE works
+SET salary = salary * 1.10
+WHERE employee_name IN (
+    SELECT manager_name
+    FROM manages
+)
+AND company_name = 'Agrani';
+
+16. UPDATE works
+SET salary = CASE
+    WHEN salary * 1.10 > 19000 THEN salary * 1.03
+    ELSE salary * 1.10
+END
+WHERE employee_name IN (
+    SELECT manager_name FROM manages
+);
+
+17. DELETE FROM works
+WHERE company_name = 'Janata';
+
+18. CREATE VIEW manager_avg AS
+SELECT mg.manager_name, AVG(w.salary) AS avg_salary
+FROM manages mg, works w
+WHERE mg.employee_name = w.employee_name
+GROUP BY mg.manager_name;
